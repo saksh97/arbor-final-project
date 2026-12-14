@@ -1,17 +1,14 @@
 # NOTE: image.repository and image.tag are updated automatically by GitHub Actions
 # (see .github/workflows/ci.yml). Argo CD sees the Git change and rolls out the new tag.
 replicaCount: 2
-
 image:
-  repository: YOUR_DOCKERHUB_USERNAME/gitops-demo-app
-  tag: "latest"
+  repository: saksh1997/gitops-demo-app
+  tag: "37b07df"
   pullPolicy: IfNotPresent
-
 service:
   type: NodePort
   port: 80
-  nodePort: 30088   # http://<jump-public-ip>:30088
-
+  nodePort: 30088 # http://<jump-public-ip>:30088
 resources:
   requests:
     cpu: 50m
@@ -19,7 +16,6 @@ resources:
   limits:
     cpu: 250m
     memory: 128Mi
-
 # Scraped by Prometheus (requires the ServiceMonitor CRD from kube-prometheus-stack)
 serviceMonitor:
   enabled: true

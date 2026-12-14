@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_GITHUB_USERNAME/devops-gitops-project.git
+    repoURL: https://github.com/saksh97/arbor-final-project.git
     targetRevision: main
     path: helm/webapp
     helm:
