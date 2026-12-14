@@ -1,0 +1,9 @@
+apiVersion: v2
+name: argocd
+description: Wrapper chart that installs Argo CD and exposes the UI on a NodePort
+type: application
+version: 0.1.0
+dependencies:
+  - name: argo-cd
+    version: 7.6.12
+    repository: https://argoproj.github.io/argo-helm

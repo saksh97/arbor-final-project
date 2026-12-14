@@ -1,0 +1,18 @@
+# Values for the upstream "argo-cd" chart (nested under the dependency name)
+argo-cd:
+  configs:
+    params:
+      # Serve plain HTTP so the NodePort / jump-server TCP forward works without TLS setup
+      server.insecure: true
+
+  server:
+    service:
+      type: NodePort
+      nodePortHttp: 30080   # http://<jump-public-ip>:30080
+      nodePortHttps: 30443
+    metrics:
+      enabled: true
+
+  controller:
+    metrics:
+      enabled: true

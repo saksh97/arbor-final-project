@@ -1,0 +1,106 @@
+# Values for the upstream "kube-prometheus-stack" chart (nested under the dependency name)
+kube-prometheus-stack:
+  fullnameOverride: prometheus
+
+  prometheus:
+    service:
+      type: NodePort
+      nodePort: 30090          # http://<jump-public-ip>:30090
+    prometheusSpec:
+      retention: 7d
+      # Pick up ServiceMonitors / PodMonitors / rules from ANY namespace (e.g. the web app)
+      serviceMonitorSelectorNilUsesHelmValues: false
+      podMonitorSelectorNilUsesHelmValues: false
+      ruleSelectorNilUsesHelmValues: false
+      resources:
+        requests:
+          cpu: 200m
+          memory: 512Mi
+      # Instance (infra) health of the JUMP server: node_exporter installed by Terraform user_data.
+      # 10.0.1.10 is the jump server's fixed private IP (cidrhost(public_subnet_cidr, 10)).
+      # Change it here if you change public_subnet_cidr in Terraform.
+      additionalScrapeConfigs:
+        - job_name: jump-server-node
+          static_configs:
+            - targets: ["10.0.1.10:9100"]
+              labels:
+                role: jump-server
+
+  grafana:
+    service:
+      type: NodePort
+      nodePort: 30030          # http://<jump-public-ip>:30030  (user: admin)
+    # Default password is "prom-operator". Change it for anything beyond a demo.
+
+  alertmanager:
+    enabled: true              # ClusterIP only
+
+  # Cluster health: kube-state-metrics + kubelet/cAdvisor + API server (enabled by default)
+  kubeStateMetrics:
+    enabled: true
+
+  # Instance health of the backend VM: node-exporter DaemonSet (CPU, memory, disk, network)
+  nodeExporter:
+    enabled: true
+
+  # kubeadm binds these control-plane components to localhost, so they cannot be scraped
+  # from the pod network and would show as permanently "down". Disabled to avoid false alerts.
+  kubeControllerManager:
+    enabled: false
+  kubeScheduler:
+    enabled: false
+  kubeEtcd:
+    enabled: false
+  kubeProxy:
+    enabled: false
+
+  # Extra alert rules for instance (infra) health
+  additionalPrometheusRulesMap:
+    infra-health:
+      groups:
+        - name: infra.instance-health
+          rules:
+            - alert: InstanceDown
+              expr: up{job=~"node-exporter|jump-server-node"} == 0
+              for: 2m
+              labels:
+                severity: critical
+              annotations:
+                summary: "Instance {{ $labels.instance }} is down"
+            - alert: HighCpuUsage
+              expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "CPU above 85% on {{ $labels.instance }}"
+            - alert: HighMemoryUsage
+              expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Memory above 90% on {{ $labels.instance }}"
+            - alert: DiskAlmostFull
+              expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 > 85
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Disk above 85% on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+        - name: cluster.health
+          rules:
+            - alert: PodCrashLooping
+              expr: rate(kube_pod_container_status_restarts_total[15m]) * 60 * 5 > 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is restarting repeatedly"
+            - alert: DeploymentReplicasMismatch
+              expr: kube_deployment_spec_replicas != kube_deployment_status_replicas_available
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has unavailable replicas"

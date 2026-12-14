@@ -1,0 +1,29 @@
+#!/bin/bash
+# Jump server bootstrap: nginx TCP forwarder -> backend NodePorts, plus node_exporter
+set -euxo pipefail
+exec > >(tee /var/log/jump-bootstrap.log) 2>&1
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update -y
+apt-get install -y nginx libnginx-mod-stream prometheus-node-exporter
+
+# Forward selected ports on the jump server to the private backend VM
+cat > /etc/nginx/stream.conf <<'EOF'
+stream {
+%{ for p in ports ~}
+    server {
+        listen ${p};
+        proxy_pass ${backend_ip}:${p};
+    }
+%{ endfor ~}
+}
+EOF
+
+grep -q "stream.conf" /etc/nginx/nginx.conf || echo "include /etc/nginx/stream.conf;" >> /etc/nginx/nginx.conf
+
+nginx -t
+systemctl enable --now nginx
+systemctl restart nginx
+
+# node_exporter (instance health) listens on :9100 and is scraped by Prometheus on the backend
+systemctl enable --now prometheus-node-exporter

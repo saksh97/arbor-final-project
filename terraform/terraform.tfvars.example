@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars and edit.  (terraform.tfvars is git-ignored)
+
+aws_region   = "ap-south-1"
+project_name = "gitops-demo"
+
+# Your public IP:  curl -s ifconfig.me   ->  append /32
+admin_cidr = "203.0.113.7/32"
+
+# HTTPS URL of your GitHub repo (must be PUBLIC so the VM and ArgoCD can clone it).
+# Push the repo to GitHub BEFORE running `terraform apply`.
+git_repo_url = "https://github.com/YOUR_GITHUB_USERNAME/devops-gitops-project.git"
+git_revision = "main"
+
+# Optional tuning
+# backend_instance_type    = "t3.large"
+# kubernetes_minor_version = "1.33"
