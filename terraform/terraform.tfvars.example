@@ -8,7 +8,7 @@ admin_cidr = "203.0.113.7/32"
 
 # HTTPS URL of your GitHub repo (must be PUBLIC so the VM and ArgoCD can clone it).
 # Push the repo to GitHub BEFORE running `terraform apply`.
-git_repo_url = "https://github.com/YOUR_GITHUB_USERNAME/devops-gitops-project.git"
+git_repo_url = "https://github.com/saksh97/arbor-final-project.git"
 git_revision = "main"
 
 # Optional tuning
