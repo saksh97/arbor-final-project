@@ -22,7 +22,6 @@ def runtime_info() -> dict:
         "pod": os.getenv("POD_NAME", socket.gethostname()),
     }
 
-
 @app.route("/")
 def index():
     REQUESTS.labels(endpoint="/").inc()
