@@ -3,7 +3,7 @@
 replicaCount: 2
 image:
   repository: saksh1997/gitops-demo-app
-  tag: "1f38255"
+  tag: "ae077b8"
   pullPolicy: IfNotPresent
 service:
   type: NodePort
