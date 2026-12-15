@@ -144,6 +144,12 @@ Useful queries in Prometheus: `up`, `node_load1`, `kube_pod_status_phase`, `weba
 - Chart versions (`argo-cd 7.6.12`, `kube-prometheus-stack 65.5.0`) are pinned in `helm/*/Chart.yaml`; bump them deliberately.
 - Alternative to the CI commit-back approach: Argo CD Image Updater.
 
+
+
+
+Video Demo + report
+https://drive.google.com/drive/folders/1Af-7_Ui_3IIBiejaBg5XKHdl1FCndWW7?usp=drive_link
+
 ## Teardown
 
 ```bash
