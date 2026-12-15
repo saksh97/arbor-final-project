@@ -22,6 +22,7 @@ def runtime_info() -> dict:
         "pod": os.getenv("POD_NAME", socket.gethostname()),
     }
 
+
 @app.route("/")
 def index():
     REQUESTS.labels(endpoint="/").inc()
@@ -42,7 +43,6 @@ def healthz():
 @app.route("/metrics")
 def metrics():
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
-
 
 
 if __name__ == "__main__":
